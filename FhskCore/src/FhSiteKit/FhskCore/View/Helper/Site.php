@@ -11,14 +11,13 @@
 namespace FhSiteKit\FhskCore\View\Helper;
 
 use FhSiteKit\FhskCore\Site as FhskSite;
-use Zend\ServiceManager\ServiceLocatorAwareInterface;
-use Zend\ServiceManager\ServiceLocatorInterface;
-use Zend\View\Helper\AbstractHelper;
+// Removed ServiceLocatorAwareInterface and ServiceLocatorInterface usage
+use Laminas\View\Helper\AbstractHelper;
 
 /**
  * Helper to provide Site properties to the view
  */
-class Site extends AbstractHelper implements ServiceLocatorAwareInterface
+class Site extends AbstractHelper
 {
     /**
      * Invokable property to get the starting path for the Site's URLs.
@@ -35,11 +34,21 @@ class Site extends AbstractHelper implements ServiceLocatorAwareInterface
      */
     const PROP_NAME = 'name';
 
+
     /**
-     * The service locator interface
-     * @var ServiceLocatorInterface
+     * @var FhskSite
      */
-    protected $services;
+    protected $fhskSite;
+
+    /**
+     * Constructor with dependency injection
+     *
+     * @param FhskSite $fhskSite
+     */
+    public function __construct(FhskSite $fhskSite)
+    {
+        $this->fhskSite = $fhskSite;
+    }
 
     /**
      * Provide Site properties to the view
@@ -48,52 +57,15 @@ class Site extends AbstractHelper implements ServiceLocatorAwareInterface
      */
     public function __invoke($prop)
     {
-        $val = null;
         switch ($prop) {
-            case self::PROP_PATH :
-                $val = FhskSite::getKey();
-                break;
-            case self::PROP_NAME :
-                $val = $this->getGlobalServiceLocator()->get('FhskSite')->getName();
+            case self::PROP_PATH:
+                return FhskSite::getKey();
+            case self::PROP_NAME:
+                return $this->fhskSite->getName();
+            default:
+                return null;
         }
-
-        return $val;
     }
 
-    /**
-     * Set service locator
-     *
-     * Is set with Zend\View\HelperPluginManager
-     *
-     * @param ServiceLocatorInterface $serviceLocator
-     */
-    public function setServiceLocator(ServiceLocatorInterface $serviceLocator)
-    {
-        $this->services = $serviceLocator;
-    }
-
-    /**
-     * Get service locator
-     *
-     * Returns Zend\View\HelperPluginManager
-     *
-     * @return ServiceLocatorInterface
-     */
-    public function getServiceLocator()
-    {
-        return $this->services;
-    }
-
-    /**
-     * Get application-wide service locator
-     *
-     * $services is set with Zend\View\HelperPluginManager
-     * so we need to call its getServiceLocator() to get the application-wide one
-     *
-     * @return \Zend\ServiceManager\ServiceManager
-     */
-    public function getGlobalServiceLocator()
-    {
-        return $this->getServiceLocator()->getServiceLocator();
-    }
+    // Service locator methods removed for Laminas best practices
 }
