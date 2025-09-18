@@ -11,8 +11,10 @@
 return array(
     'view_helpers' => array(
         'invokables' => array(
-            'site'    => 'FhSiteKit\FhskCore\View\Helper\Site',
             'excerpt' => 'FhSiteKit\FhskCore\View\Helper\Excerpt',
+        ),
+        'factories' => array(
+            'site' => 'FhSiteKit\FhskCore\View\Helper\SiteFactory',
         ),
     ),
     'view_manager' => array(
